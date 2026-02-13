@@ -237,6 +237,104 @@ body::after {
     padding: 1rem 1.25rem;
 }
 
+/* ----- Sort bar ----- */
+.sort-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+}
+
+.sort-bar.hidden {
+    display: none !important;
+}
+
+.sort-bar label {
+    font-size: 0.9rem;
+    color: var(--text-soft);
+    font-weight: 500;
+}
+
+.sort-bar select {
+    padding: 0.6rem 2rem 0.6rem 1rem;
+    background: linear-gradient(165deg, rgba(20, 20, 26, 0.9) 0%, rgba(12, 12, 16, 0.95) 100%);
+    border: 1px solid rgba(212, 168, 75, 0.2);
+    border-radius: 12px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23d4a84b'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.6rem center;
+    background-size: 18px;
+}
+
+.sort-bar select:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--accent-glow);
+}
+
+.sort-bar select option {
+    background: #1e1e26;
+    color: var(--text);
+}
+
+/* ----- Footer (matches header) ----- */
+.footer {
+    position: relative;
+    text-align: center;
+    margin-top: 3rem;
+    padding: 2.5rem 2rem 2.75rem;
+    background: linear-gradient(165deg, rgba(20, 20, 26, 0.9) 0%, rgba(12, 12, 16, 0.95) 100%);
+    border: 1px solid rgba(212, 168, 75, 0.2);
+    border-radius: 20px;
+    box-shadow:
+        0 0 0 1px rgba(0, 0, 0, 0.3) inset,
+        0 4px 24px rgba(0, 0, 0, 0.4),
+        0 0 60px rgba(212, 168, 75, 0.06);
+}
+
+.footer-glow {
+    position: absolute;
+    left: 50%;
+    bottom: -60%;
+    transform: translateX(-50%);
+    width: 120%;
+    height: 100%;
+    background: radial-gradient(ellipse 60% 80% at 50% 100%, rgba(212, 168, 75, 0.15), transparent 60%);
+    pointer-events: none;
+    border-radius: 50%;
+}
+
+.footer .film-strip {
+    top: auto;
+    bottom: 0;
+    border-radius: 0 0 20px 20px;
+}
+
+.footer-tagline {
+    position: relative;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin: 0 0 0.4rem 0;
+    background: linear-gradient(150deg, #fff 0%, #e8e4dc 40%, #d4a84b 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.footer-copy {
+    color: var(--muted);
+    margin: 0;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+}
+
 /* ----- Results grid ----- */
 .results {
     display: grid;

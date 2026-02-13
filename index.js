@@ -2,13 +2,57 @@
 const OMDB_API_KEY = '3aecd7f3';
 const OMDB_URL = 'https://www.omdbapi.com/';
 
-let searchForm, searchInput, messageEl, resultsEl, detailEl, modalBackdrop, detailModal;
+let searchForm, searchInput, messageEl, resultsEl, detailEl, modalBackdrop, detailModal, sortBar, sortSelect;
+let currentMovies = [];
 
 function setMessage(text, isError = false) {
     if (!messageEl) return;
     messageEl.textContent = text;
     messageEl.classList.toggle('error', isError);
     messageEl.classList.toggle('message-visible', !!text);
+}
+
+function attachCardListeners() {
+    if (!resultsEl) return;
+    resultsEl.querySelectorAll('.card').forEach((card) => {
+        card.addEventListener('click', () => showDetail(card.dataset.id));
+        card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                showDetail(card.dataset.id);
+            }
+        });
+    });
+}
+
+function renderMovies(list) {
+    if (!resultsEl) return;
+    resultsEl.innerHTML = list.map((movie) => `
+        <article class="card" data-id="${movie.imdbID}" role="button" tabindex="0">
+            <img class="card-poster" src="${movie.Poster !== 'N/A' ? movie.Poster : ''}" alt="" loading="lazy">
+            <div class="card-body">
+                <h2 class="card-title">${escapeHtml(movie.Title)}</h2>
+                <p class="card-year">${escapeHtml(movie.Year)}</p>
+            </div>
+        </article>
+    `).join('');
+    attachCardListeners();
+}
+
+function sortMovies(list, value) {
+    const sorted = [...list];
+    switch (value) {
+        case 'title-asc':
+            sorted.sort((a, b) => (a.Title || '').localeCompare(b.Title || ''));
+            break;
+        case 'year-desc':
+            sorted.sort((a, b) => (b.Year || '').localeCompare(a.Year || ''));
+            break;
+        case 'year-asc':
+            sorted.sort((a, b) => (a.Year || '').localeCompare(b.Year || ''));
+            break;
+    }
+    return sorted;
 }
 
 function setLoading(loading) {
@@ -51,27 +95,11 @@ async function search(query, page = 1) {
         }
 
         const list = data.Search || [];
+        currentMovies = list;
         setMessage(list.length ? '' : 'No results.');
-        resultsEl.innerHTML = list.map((movie) => `
-            <article class="card" data-id="${movie.imdbID}" role="button" tabindex="0">
-                <img class="card-poster" src="${movie.Poster !== 'N/A' ? movie.Poster : ''}" alt="" loading="lazy">
-                <div class="card-body">
-                    <h2 class="card-title">${escapeHtml(movie.Title)}</h2>
-                    <p class="card-year">${escapeHtml(movie.Year)}</p>
-                </div>
-            </article>
-        `).join('');
-
-        resultsEl.querySelectorAll('.card').forEach((card) => {
-            card.addEventListener('click', () => showDetail(card.dataset.id));
-            card.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    showDetail(card.dataset.id);
-                }
-            });
-        });
-
+        sortBar?.classList.toggle('hidden', !list.length);
+        if (sortSelect) sortSelect.value = 'title-asc';
+        renderMovies(sortMovies(currentMovies, 'title-asc'));
         resultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (err) {
         setMessage('Network error. Open this page with Live Server (right‑click index.html → Open with Live Server).', true);
@@ -144,6 +172,8 @@ function init() {
     detailEl = document.getElementById('detail');
     modalBackdrop = document.getElementById('modalBackdrop');
     detailModal = document.getElementById('detailModal');
+    sortBar = document.getElementById('sortBar');
+    sortSelect = document.getElementById('sortSelect');
 
     if (!searchForm || !resultsEl) return;
 
@@ -151,6 +181,13 @@ function init() {
         e.preventDefault();
         search(searchInput.value);
     });
+
+    if (sortSelect) {
+        sortSelect.addEventListener('change', () => {
+            const sorted = sortMovies(currentMovies, sortSelect.value);
+            renderMovies(sorted);
+        });
+    }
 
     if (modalBackdrop) modalBackdrop.addEventListener('click', closeModal);
 }
